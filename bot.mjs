@@ -100,6 +100,10 @@ export function decideIntent({ intent, positions = [], orders = [], commit8, etD
     if (!order || order.side !== 'buy') return false;
     if (typeof order.client_order_id !== 'string') return false;
     if (!order.client_order_id.startsWith(prefix)) return false;
+    // Evidence must belong to this intent: sequence above counterBefore.
+    const seqNo = Number(order.client_order_id.slice(prefix.length));
+    if (Number.isFinite(intent.counterBefore)
+      && (!Number.isInteger(seqNo) || seqNo <= intent.counterBefore)) return false;
     if (order.created_at) {
       const created = new Date(order.created_at);
       // Unparseable timestamp: count it (conservative, anti double-buy).
@@ -366,6 +370,11 @@ class Bot {
   // order throws mid-basket the intent stays in place and the next cycle's
   // reconcile decides; a partial basket is accepted rather than re-bought.
   async buyBasketWithIntent(day, etDate, { kind, targetPhase, grossUsd }) {
+    // An unresolved intent (e.g. reconcile deferred) blocks any new buy.
+    if (day.intent) {
+      log(`buyBasket ${kind} blocked: unresolved intent ${day.intent.kind}`);
+      return 0;
+    }
     const legs = basketOrders(grossUsd);
     if (legs.length === 0) {
       log(`buyBasket ${kind}: gross $${grossUsd.toFixed(2)} produced no legs >= $50`);
@@ -406,8 +415,13 @@ class Bot {
 
   // Resolve a persisted intent at cycle start. Returns true when the caller
   // should simply continue with normal phase logic afterwards.
-  reconcileIntent(day, etDate, positions, orders) {
+  reconcileIntent(day, etDate, positions, orders, ordersFetchFailed = false) {
     if (!day.intent) return;
+    // A failed orders query is not "no evidence": keep the intent, don't buy.
+    if (ordersFetchFailed) {
+      log('reconcile intent deferred: orders fetch failed, intent kept');
+      return false;
+    }
     const decision = decideIntent({
       intent: day.intent, positions, orders,
       commit8: this.config.commit8, etDate,
@@ -456,9 +470,11 @@ class Bot {
     const account = await this.api.account();
     const positions = await this.api.positions();
     let orders = [];
+    let ordersFetchFailed = false;
     try {
       orders = await this.api.orders();
     } catch (err) {
+      ordersFetchFailed = true;
       log(`orders reconcile fetch failed: ${err.message}`);
     }
     this.reconcileFills(orders);
@@ -525,8 +541,10 @@ class Bot {
       return 45;
     }
 
-    // Anti double-buy reconcile before any new buy decision.
-    this.reconcileIntent(day, et.date, positions, orders);
+    // Anti double-buy reconcile before any new buy decision. A deferred
+    // reconcile (orders fetch failed) keeps the intent, which blocks buys
+    // in buyBasketWithIntent while sells/brakes/flatten still run.
+    this.reconcileIntent(day, et.date, positions, orders, ordersFetchFailed);
 
     // Daily brakes while exposed.
     if (day.phase === 'deployed' || day.phase === 'probe') {
