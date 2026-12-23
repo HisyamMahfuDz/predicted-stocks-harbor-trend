@@ -1,0 +1,12 @@
+{
+  "name": "predicted-stocks-harbor-trend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Harbor Trend Equities bot for make.fun predicted-stocks-week-01",
+  "scripts": {
+    "test": "node test.mjs",
+    "bot": "node bot.mjs",
+    "bind": "node bind.mjs"
+  }
+}
