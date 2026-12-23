@@ -1,5 +1,11 @@
 # Harbor Trend Equities — predicted-stocks-week-01
 
+[![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/HisyamMahfuDz/predicted-stocks-harbor-trend/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/HisyamMahfuDz/predicted-stocks-harbor-trend/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+
+Entry for the [make.fun bounty](https://make.fun/bounty/predicted-stocks-week-01).
+
 A conservative intraday ETF trend bot for the make.fun
 **predicted-stocks-week-01** race on predicted.gg (paper trading only,
 five NYSE sessions: Dec 23, 24 early close, 28, 29 and 30, 2026).
